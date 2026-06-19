@@ -49,12 +49,12 @@ Como o software não possui dependências externas ou servidores de compilação
 
 1. **Clone este repositório:**
    ```bash
-   git clone https://github.com
+   git clone https://github.com/Eduardo227hash/Planner-de-Estudos
    ```
 
 2. **Entre no diretório do projeto:**
    ```bash
-   cd NOME_DO_REPOSITORIO
+   cd Planner_de_Estudos
    ```
 
 3. **Inicie a execução:**
