@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Planner Pro</title>
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+<style>
+:root{
+    --bg:#f4f7fc;
+    --card:#ffffff;
+    --text:#222;
+    --primary:#6366f1;
+    --secondary:#8b5cf6;
+    --success:#22c55e;
+    --border:#e5e7eb;
+}
+
+.dark{
+    --bg:#0f172a;
+    --card:#1e293b;
+    --text:#f8fafc;
+    --border:#334155;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Segoe UI,sans-serif;
+}
+
+body{
+    background:var(--bg);
+    color:var(--text);
+    transition:.3s;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:30px;
+}
+
+.container{
+    width:100%;
+    max-width:800px;
+}
+
+.card{
+    background:var(--card);
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+h1{
+    font-size:2rem;
+}
+
+.theme-btn{
+    border:none;
+    width:50px;
+    height:50px;
+    border-radius:50%;
+    cursor:pointer;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+    color:white;
+    font-size:18px;
+}
+
+.form{
+    display:flex;
+    gap:10px;
+    margin-bottom:25px;
+}
+
+.form input{
+    flex:1;
+    padding:14px;
+    border:2px solid var(--border);
+    border-radius:12px;
+    background:transparent;
+    color:var(--text);
+}
+
+.form button{
+    border:none;
+    padding:14px 20px;
+    border-radius:12px;
+    cursor:pointer;
+    color:white;
+    font-weight:bold;
+    background:linear-gradient(135deg,var(--primary),var(--secondary));
+}
+
+.stats{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:15px;
+    margin-bottom:20px;
+}
+
+.stat{
+    background:var(--bg);
+    padding:15px;
+    border-radius:15px;
+    text-align:center;
+}
+
+.stat h2{
+    margin-top:8px;
+}
+
+.progress-container{
+    margin-bottom:25px;
+}
+
+.progress-bar{
+    height:14px;
+    background:var(--border);
+    border-radius:999px;
+    overflow:hidden;
+}
+
+.progress{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg,#22c55e,#16a34a);
+    transition:.4s;
+}
+
+.task{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px;
+    border-radius:14px;
+    background:var(--bg);
+    margin-bottom:10px;
+}
+
+.task-left{
+    display:flex;
+    gap:12px;
+    align-items:center;
+}
+
+.completed span{
+    text-decoration:line-through;
+    opacity:.6;
+}
+
+.delete{
+    border:none;
+    background:#ef4444;
+    color:white;
+    width:40px;
+    height:40px;
+    border-radius:10px;
+    cursor:pointer;
+}
+
+.empty{
+    text-align:center;
+    padding:30px;
+    opacity:.6;
+}
+
+@media(max-width:600px){
+    .stats{
+        grid-template-columns:1fr;
+    }
+
+    .form{
+        flex-direction:column;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="card">
+
+<div class="header">
+    <h1><i class="fa-solid fa-graduation-cap"></i> Study Planner</h1>
+    <button class="theme-btn" id="themeBtn">
+        <i class="fa-solid fa-moon"></i>
+    </button>
+</div>
+
+<div class="form">
+    <input type="text" id="taskInput"
+    placeholder="Digite uma atividade...">
+    <button onclick="addTask()">
+        <i class="fa-solid fa-plus"></i> Adicionar
+    </button>
+</div>
+
+<div class="stats">
+
+<div class="stat">
+    <i class="fa-solid fa-list"></i>
+    <h2 id="total">0</h2>
+    <p>Total</p>
+</div>
+
+<div class="stat">
+    <i class="fa-solid fa-check"></i>
+    <h2 id="done">0</h2>
+    <p>Concluídas</p>
+</div>
+
+<div class="stat">
+    <i class="fa-solid fa-chart-line"></i>
+    <h2 id="percent">0%</h2>
+    <p>Progresso</p>
+</div>
+
+</div>
+
+<div class="progress-container">
+    <div class="progress-bar">
+        <div class="progress" id="progress"></div>
+    </div>
+</div>
+
+<div id="taskList"></div>
+
+</div>
+</div>
+
+<script>
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+const taskList = document.getElementById("taskList");
+
+function save(){
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+}
+
+function addTask(){
+
+    const input = document.getElementById("taskInput");
+
+    if(!input.value.trim()) return;
+
+    tasks.push({
+        id:Date.now(),
+        text:input.value,
+        completed:false
+    });
+
+    input.value="";
+    save();
+    render();
+}
+
+function toggleTask(id){
+
+    tasks = tasks.map(task=>{
+        if(task.id===id){
+            task.completed=!task.completed;
+        }
+        return task;
+    });
+
+    save();
+    render();
+}
+
+function removeTask(id){
+
+    tasks = tasks.filter(task=>task.id!==id);
+
+    save();
+    render();
+}
+
+function render(){
+
+    const total = tasks.length;
+    const done = tasks.filter(t=>t.completed).length;
+
+    const percent = total
+        ? Math.round((done/total)*100)
+        : 0;
+
+    document.getElementById("total").textContent = total;
+    document.getElementById("done").textContent = done;
+    document.getElementById("percent").textContent = percent+"%";
+
+    document.getElementById("progress").style.width =
+        percent+"%";
+
+    if(total===0){
+        taskList.innerHTML =
+        '<div class="empty"><i class="fa-solid fa-book"></i><br><br>Nenhuma atividade cadastrada</div>';
+        return;
+    }
+
+    taskList.innerHTML = tasks.map(task=>`
+        <div class="task ${task.completed ? 'completed':''}">
+            <div class="task-left">
+                <input
+                type="checkbox"
+                ${task.completed ? 'checked':''}
+                onchange="toggleTask(${task.id})">
+
+                <span>${task.text}</span>
+            </div>
+
+            <button
+            class="delete"
+            onclick="removeTask(${task.id})">
+                <i class="fa-solid fa-trash"></i>
+            </button>
+        </div>
+    `).join("");
+}
+
+document.getElementById("taskInput")
+.addEventListener("keypress",e=>{
+    if(e.key==="Enter") addTask();
+});
+
+const themeBtn = document.getElementById("themeBtn");
+
+themeBtn.onclick = ()=>{
+
+    document.body.classList.toggle("dark");
+
+    const dark =
+    document.body.classList.contains("dark");
+
+    localStorage.setItem("theme",
+    dark ? "dark":"light");
+
+    themeBtn.innerHTML = dark
+    ? '<i class="fa-solid fa-sun"></i>'
+    : '<i class="fa-solid fa-moon"></i>';
+};
+
+if(localStorage.getItem("theme")==="dark"){
+    document.body.classList.add("dark");
+    themeBtn.innerHTML =
+    '<i class="fa-solid fa-sun"></i>';
+}
+
+render();
+</script>
+
+</body>
+</html>
